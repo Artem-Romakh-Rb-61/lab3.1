@@ -16,7 +16,7 @@ double function(double x)
            - pow(x - 15, 3) - 3 * x * x - 20;
 }
 
-/* Обчислення першої похідної функції. */
+/* Аналітичне обчислення першої похідної функції. */
 double derivative(double x)
 {
     return 5 * pow(x + 50, 4) * sin((x - 5) / 60.0)
@@ -26,8 +26,7 @@ double derivative(double x)
 
 /**
  * Формування таблиці результатів обчислення.
- * Параметри визначають початковий аргумент,
- * крок, кількість точок та функцію обчислення.
+ * Вказівник calculate визначає функцію обчислення.
  */
 void printTable(double x1, double delta, int n,
                 double (*calculate)(double))
@@ -48,12 +47,56 @@ void printTable(double x1, double delta, int n,
     printf("+------+--------------+------------------+\n");
 }
 
+/**
+ * Пошук проміжків можливої ізоляції коренів.
+ * Аналізуються знаки функції у сусідніх точках.
+ */
+void findIntervals(double x1, double delta, int n)
+{
+    int count = 0;
+
+    printf("\nRoot intervals:\n");
+
+    for (int i = 0; i < n; i++)
+    {
+        double a = x1 + i * delta;
+        double fa = function(a);
+
+        /* Перевірка наявності точного кореня. */
+        if (fa == 0.0)
+        {
+            printf("Root: x = %.6f\n", a);
+            count++;
+        }
+
+        /* Перевірка зміни знака на сусідніх точках. */
+        if (i < n - 1)
+        {
+            double b = x1 + (i + 1) * delta;
+            double fb = function(b);
+
+            if ((fa < 0 && fb > 0) ||
+                (fa > 0 && fb < 0))
+            {
+                printf("[%10.4f; %10.4f]\n", a, b);
+                count++;
+            }
+        }
+    }
+
+    /* Виведення підсумків пошуку. */
+    if (count == 0)
+        printf("No sign changes or exact roots found.\n");
+    else
+        printf("Intervals and exact roots: %d\n", count);
+}
+
 int main(void)
 {
     double x1, x2, delta;
     int mode, n;
 
-    /* Вибір режиму введення початкових даних. */
+    /* Вибір способу введення початкових даних. */
     printf("1 - Number of points\n");
     printf("2 - Step size\n");
     printf("Select mode: ");
@@ -75,7 +118,7 @@ int main(void)
         return 1;
     }
 
-    /* Розрахунок параметрів таблиці. */
+    /* Розрахунок кроку за кількістю точок. */
     if (mode == 1)
     {
         printf("Enter number of points: ");
@@ -90,6 +133,7 @@ int main(void)
     }
     else
     {
+        /* Розрахунок кількості точок за заданим кроком. */
         printf("Enter step size: ");
 
         if (scanf("%lf", &delta) != 1 ||
@@ -104,7 +148,7 @@ int main(void)
         n = (int)((x2 - x1) / delta) + 1;
     }
 
-    /* Перевірка допустимого кроку аргументу. */
+    /* Контроль допустимого кроку аргументу. */
     if (delta <= 0 || x1 + delta == x1)
     {
         printf("Step size is too small!\n");
@@ -117,13 +161,16 @@ int main(void)
     printf("N = %d\n", n);
     printf("Step = %.4f\n", delta);
 
-    /* Формування таблиці значень функції. */
+    /* Побудова таблиці значень функції. */
     printf("\nFunction f(x):\n");
     printTable(x1, delta, n, function);
 
-    /* Формування таблиці значень першої похідної. */
+    /* Побудова таблиці значень похідної. */
     printf("\nDerivative f'(x):\n");
     printTable(x1, delta, n, derivative);
+
+    /* Пошук проміжків зміни знака функції. */
+    findIntervals(x1, delta, n);
 
     return 0;
 }
