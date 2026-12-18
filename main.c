@@ -9,7 +9,7 @@
 #include <stdio.h>
 #include <math.h>
 
-/* Обчислення математичної функції. */
+/* Обчислення математичної функції варіанта 14. */
 double function(double x)
 {
     return pow(x + 50, 5) * sin((x - 5) / 60.0)
@@ -24,12 +24,36 @@ double derivative(double x)
            - 3 * pow(x - 15, 2) - 6 * x;
 }
 
+/**
+ * Формування таблиці результатів обчислення.
+ * Параметри визначають початковий аргумент,
+ * крок, кількість точок та функцію обчислення.
+ */
+void printTable(double x1, double delta, int n,
+                double (*calculate)(double))
+{
+    printf("+------+--------------+------------------+\n");
+    printf("|  N   |      X       |      Result      |\n");
+    printf("+------+--------------+------------------+\n");
+
+    /* Послідовне обчислення значень у заданих точках. */
+    for (int i = 0; i < n; i++)
+    {
+        double x = x1 + i * delta;
+
+        printf("| %4d | %12.4f | %16.6e |\n",
+               i + 1, x, calculate(x));
+    }
+
+    printf("+------+--------------+------------------+\n");
+}
+
 int main(void)
 {
     double x1, x2, delta;
     int mode, n;
 
-    /* Вибір способу формування таблиці. */
+    /* Вибір режиму введення початкових даних. */
     printf("1 - Number of points\n");
     printf("2 - Step size\n");
     printf("Select mode: ");
@@ -40,7 +64,7 @@ int main(void)
         return 1;
     }
 
-    /* Введення та перевірка меж інтервалу. */
+    /* Введення та валідація меж інтервалу. */
     printf("Enter X1 and X2: ");
 
     if (scanf("%lf %lf", &x1, &x2) != 2 ||
@@ -51,7 +75,7 @@ int main(void)
         return 1;
     }
 
-    /* Визначення кроку за кількістю точок. */
+    /* Розрахунок параметрів таблиці. */
     if (mode == 1)
     {
         printf("Enter number of points: ");
@@ -66,7 +90,6 @@ int main(void)
     }
     else
     {
-        /* Визначення кількості точок за заданим кроком. */
         printf("Enter step size: ");
 
         if (scanf("%lf", &delta) != 1 ||
@@ -81,18 +104,26 @@ int main(void)
         n = (int)((x2 - x1) / delta) + 1;
     }
 
-    /* Контроль можливості зміни аргументу. */
+    /* Перевірка допустимого кроку аргументу. */
     if (delta <= 0 || x1 + delta == x1)
     {
         printf("Step size is too small!\n");
         return 1;
     }
 
-    /* Виведення перевірених початкових параметрів. */
+    /* Виведення початкових параметрів дослідження. */
     printf("\nX1 = %.4f\n", x1);
     printf("X2 = %.4f\n", x2);
     printf("N = %d\n", n);
     printf("Step = %.4f\n", delta);
+
+    /* Формування таблиці значень функції. */
+    printf("\nFunction f(x):\n");
+    printTable(x1, delta, n, function);
+
+    /* Формування таблиці значень першої похідної. */
+    printf("\nDerivative f'(x):\n");
+    printTable(x1, delta, n, derivative);
 
     return 0;
 }
